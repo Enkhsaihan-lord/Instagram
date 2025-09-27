@@ -9,18 +9,22 @@ import {
   useEffect,
   useState,
 } from "react";
+
 type User = {
-  email: String;
-  password: String;
-  username: String;
+  email: string;
+  password: string;
+  username: string;
   bio: string | null;
   profilePicture: string | null;
 };
-type AuthContext = {
+
+type AuthContextType = {
   user: User | null;
   setUser: Dispatch<SetStateAction<null | User>>;
 };
-export const AuthContext = createContext<AuthContext | null>(null);
+
+export const AuthContext = createContext<AuthContextType | null>(null);
+
 export const AuthProvider = ({ children }: PropsWithChildren) => {
   const [user, setUser] = useState<User | null>(null);
 
@@ -36,6 +40,7 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
   };
   return <AuthContext.Provider value={values}>{children}</AuthContext.Provider>;
 };
+
 export const useUser = () => {
   const authContext = useContext(AuthContext);
   if (!authContext) {

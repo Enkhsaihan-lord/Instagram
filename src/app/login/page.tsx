@@ -1,8 +1,8 @@
 "use client";
 
 import { ChangeEvent, useEffect, useState } from "react";
-import { useUser } from "../contex/page";
 import { useRouter } from "next/navigation";
+import { useUser } from "@/providers/AuthProvider";
 
 const Page = () => {
   const [info, setInfo] = useState({
@@ -13,7 +13,7 @@ const Page = () => {
   const { push } = useRouter();
   const handleValue = (e: ChangeEvent<HTMLInputElement>) => {
     const { value, name } = e.target;
-    if (name === "email") { 
+    if (name === "email") {
       setInfo({ ...info, email: value });
     }
     if (name === "password") {
