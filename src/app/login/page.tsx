@@ -1,0 +1,73 @@
+"use client";
+
+import { ChangeEvent, useEffect, useState } from "react";
+import { useUser } from "../contex/page";
+import { useRouter } from "next/navigation";
+
+const Page = () => {
+  const [info, setInfo] = useState({
+    email: "",
+    password: "",
+  });
+  const { setUser, user } = useUser();
+  const { push } = useRouter();
+  const handleValue = (e: ChangeEvent<HTMLInputElement>) => {
+    const { value, name } = e.target;
+    if (name === "email") { 
+      setInfo({ ...info, email: value });
+    }
+    if (name === "password") {
+      setInfo({ ...info, password: value });
+    }
+  };
+  const login = async () => {
+    const response = await fetch("http://localhost:5555/login", {
+      method: "POST",
+      headers: {
+        "Content-type": "application/json",
+      },
+      body: JSON.stringify({
+        email: info.email,
+        password: info.password,
+      }),
+    });
+    const user = await response.json();
+    localStorage.setItem("user", JSON.stringify(user));
+    setUser(user);
+  };
+
+  useEffect(() => {
+    if (user) push("/");
+  }, []);
+
+  return (
+    <div className="flex items-center justify-center min-h-screen">
+      <div className="flex flex-col gap-4 w-80">
+        <input
+          className="border px-3 py-2 rounded"
+          placeholder="Email"
+          onChange={(e) => {
+            handleValue(e);
+          }}
+          name="email"
+        />
+        <input
+          className="border px-3 py-2 rounded"
+          placeholder="Password"
+          onChange={(e) => {
+            handleValue(e);
+          }}
+          name="password"
+        />
+
+        <button
+          className="bg-blue-500 text-white py-2 rounded hover:bg-blue-500"
+          onClick={login}
+        >
+          Log in
+        </button>
+      </div>
+    </div>
+  );
+};
+export default Page;
