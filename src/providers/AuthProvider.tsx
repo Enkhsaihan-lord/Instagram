@@ -1,5 +1,6 @@
 "use client";
 
+import { jwtDecode } from "jwt-decode";
 import {
   createContext,
   Dispatch,
@@ -18,15 +19,20 @@ type User = {
   profilePicture: string | null;
 };
 
-type AuthContextType = {
+export type AuthContextType = {
   user: User | null;
   setUser: Dispatch<SetStateAction<null | User>>;
+  token: string | null;
+  setToken: Dispatch<SetStateAction<string | null>>;
 };
-
+export type decodedTokenType = {
+  data: User;
+};
 export const AuthContext = createContext<AuthContextType | null>(null);
 
 export const AuthProvider = ({ children }: PropsWithChildren) => {
   const [user, setUser] = useState<User | null>(null);
+  const [token, setToken] = useState<string | null>(null);
 
   useEffect(() => {
     const userData = localStorage.getItem("user");
@@ -34,9 +40,19 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
       setUser(JSON.parse(userData));
     }
   }, []);
+  useEffect(() => {
+    const localToken = localStorage.getItem("token");
+    if (localToken) {
+      const decodedToken: decodedTokenType = jwtDecode(localToken);
+      setUser(decodedToken.data);
+      setToken(localToken);
+    }
+  }, []);
   const values = {
     user: user,
     setUser,
+    token,
+    setToken,
   };
   return <AuthContext.Provider value={values}>{children}</AuthContext.Provider>;
 };

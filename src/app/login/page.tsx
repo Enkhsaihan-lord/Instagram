@@ -2,13 +2,16 @@
 
 import { ChangeEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useUser } from "@/providers/AuthProvider";
+import { decodedTokenType, useUser } from "@/providers/AuthProvider";
+import { jwtDecode } from "jwt-decode";
+import { IG_LOGO } from "../icons/ig-logo";
 
 const Page = () => {
   const [info, setInfo] = useState({
     email: "",
     password: "",
   });
+  const [token, setToken] = useState("");
   const { setUser, user } = useUser();
   const { push } = useRouter();
   const handleValue = (e: ChangeEvent<HTMLInputElement>) => {
@@ -31,9 +34,13 @@ const Page = () => {
         password: info.password,
       }),
     });
-    const user = await response.json();
-    localStorage.setItem("user", JSON.stringify(user));
-    setUser(user);
+    if (response.ok) {
+      const token = await response.json();
+      localStorage.setItem("token", token);
+      const decodedToken: decodedTokenType = jwtDecode(token);
+      setToken(token);
+      console.log(decodedToken.data);
+    }
   };
 
   useEffect(() => {
@@ -43,6 +50,9 @@ const Page = () => {
   return (
     <div className="flex items-center justify-center min-h-screen">
       <div className="flex flex-col gap-4 w-80">
+        <div className="flex justify-center p-4">
+          <IG_LOGO />
+        </div>
         <input
           className="border px-3 py-2 rounded"
           placeholder="Email"

@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
+import "dotenv/config";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  env: {
+    HF_API_KEY: process.env.HF_API_KEY ?? "",
+  },
 };
 
 export default nextConfig;

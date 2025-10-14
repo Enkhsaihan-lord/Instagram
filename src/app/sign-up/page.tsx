@@ -1,13 +1,17 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { ChangeEvent, useState } from "react";
-
+import { jwtDecode } from "jwt-decode";
+import { decodedTokenType, useUser } from "@/providers/AuthProvider";
+import { IG_LOGO } from "../icons/ig-logo";
 const Page = () => {
   const [userInfo, setUserInfo] = useState({
     email: "",
     username: "",
     password: "",
   });
+  const [token2, setToken2] = useState("");
   const handleValue = (e: ChangeEvent<HTMLInputElement>) => {
     const { value, name } = e.target;
     if (name === "email") {
@@ -20,8 +24,9 @@ const Page = () => {
       setUserInfo({ ...userInfo, username: value });
     }
   };
+  const { push } = useRouter();
   const signUp = async () => {
-    const responce = await fetch("http://localhost:5555/user", {
+    const response = await fetch("http://localhost:5555/user", {
       method: "POST",
       headers: {
         "Content-type": "application/json",
@@ -32,15 +37,25 @@ const Page = () => {
         username: userInfo.username,
       }),
     });
-    if (responce.ok) {
+    if (response.ok) {
       console.log("amiltai burtguule nza");
     } else {
       console.log("aldaa garaad bna pizda min");
+    }
+    if (response.ok) {
+      const token = await response.json();
+      localStorage.setItem("token", token);
+      const decodedToken: decodedTokenType = jwtDecode(token);
+      setToken2(token);
+      console.log(decodedToken.data);
     }
   };
   return (
     <div className="flex items-center justify-center min-h-screen">
       <div className="flex flex-col gap-4 w-80">
+        <div className="flex justify-center p-4">
+          <IG_LOGO />
+        </div>
         <input
           className="border px-3 py-2 rounded"
           placeholder="Email"
